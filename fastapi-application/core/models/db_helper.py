@@ -41,12 +41,11 @@ class DatabaseHelper:
         async with self.session() as session:
             yield session
 
-db2 = DatabaseHelper()
 
 db_helper = DatabaseHelper(
-    url=settings.db.url,
+    url=str(settings.db.url),
     echo=settings.db.echo,
-    echo_pool=settings.db.echo_,
-    pool_size=settings.db.pool_,
-    max_overflow=settings.db.max_over,
+    echo_pool=settings.db.echo_pool,
+    pool_size=settings.db.pool_size,
+    max_overflow=settings.db.max_overflow,
 )
