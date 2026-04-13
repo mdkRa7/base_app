@@ -3,7 +3,6 @@ from pydantic import (
     PostgresDsn,
 )
 
-
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -35,7 +34,6 @@ class Settings(BaseSettings):
     run_config: RunConfig = RunConfig()
     api: ApiConfig = ApiConfig()
     db: DatabaseConfig
-
 
 
 settings = Settings()
