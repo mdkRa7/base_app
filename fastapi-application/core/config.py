@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class RunConfig(BaseModel):
-    host: str = "0.0.0.0"
+    host: str = "127.0.0.1"
     port: int = 8000
 
 
@@ -30,6 +30,13 @@ class DatabaseConfig(BaseModel):
         "pk": "pk_%(table_name)s",
     }
 
+class ApiV1Prefix(BaseModel):
+    prefix: str = "/v1"
+    users: str = "/users"
+
+class ApiPrefix(BaseModel):
+    v1: ApiV1Prefix = ApiV1Prefix()
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=(".env.template", ".env"),
@@ -41,8 +48,7 @@ class Settings(BaseSettings):
     run_config: RunConfig = RunConfig()
     api: ApiConfig = ApiConfig()
     db: DatabaseConfig
-
+    api_prefix: ApiPrefix = ApiPrefix()
 
 settings = Settings()
-print(settings.db.url)
-print(settings.db.echo)
+
