@@ -12,6 +12,7 @@ sqlalchemy = {extras = ["asyncio"], version = "^2.0.49"}
 asyncpg = "^0.31.0"
 alembic = "^1.18.4"
 orjson = "^3.11.8"
+fastapi-users = {extras = ["sqlalchemy"], version = "^15.0.5"}
 
 
 [dependency-groups]
