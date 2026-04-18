@@ -7,6 +7,7 @@ from sqlalchemy import MetaData
 from utils import camel_case_to_snake_case
 from ..config import settings
 
+
 class Base(DeclarativeBase):
     __attributes__ = True
 
