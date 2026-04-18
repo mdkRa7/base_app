@@ -37,6 +37,9 @@ class ApiV1Prefix(BaseModel):
 class ApiPrefix(BaseModel):
     v1: ApiV1Prefix = ApiV1Prefix()
 
+class AccessToken(BaseModel):
+    lifetime_seconds: int = 3600
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=(".env.template", ".env"),
@@ -49,6 +52,7 @@ class Settings(BaseSettings):
     api: ApiConfig = ApiConfig()
     db: DatabaseConfig
     api_prefix: ApiPrefix = ApiPrefix()
+    access_token: AccessToken = AccessToken()
 
 settings = Settings()
 
