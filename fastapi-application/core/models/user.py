@@ -1,6 +1,7 @@
 
 from fastapi_users.db import (
     SQLAlchemyBaseUserTable,
+    SQLAlchemyUserDatabase,
 )
 
 from .base import Base
@@ -15,4 +16,5 @@ class User(Base, IntIdPkMixin, SQLAlchemyBaseUserTable[UserIdType]):
 
     @classmethod
     def get_db(cls, session: "AsyncSession"):
-        return SQLAlchemyBaseUserTable(session, User)
+        return SQLAlchemyUserDatabase(session, cls)
+
