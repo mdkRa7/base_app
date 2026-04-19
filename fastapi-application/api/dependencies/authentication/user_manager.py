@@ -2,7 +2,7 @@ from typing import Annotated, TYPE_CHECKING
 
 from core.authentication.user_manager import UserManager
 from fastapi import Depends
-from api.dependencies.users import get_user_db
+from api.dependencies.authentication.users import get_user_db
 
 if TYPE_CHECKING:
     from fastapi_users_db_sqlalchemy import SQLAlchemyUserDatabase
