@@ -39,6 +39,8 @@ class ApiPrefix(BaseModel):
 
 class AccessToken(BaseModel):
     lifetime_seconds: int = 3600
+    reset_password_token_secret: str
+    verification_token_secret: str
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -52,7 +54,7 @@ class Settings(BaseSettings):
     api: ApiConfig = ApiConfig()
     db: DatabaseConfig
     api_prefix: ApiPrefix = ApiPrefix()
-    access_token: AccessToken = AccessToken()
+    access_token: AccessToken
 
 settings = Settings()
 
