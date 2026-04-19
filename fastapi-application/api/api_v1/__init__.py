@@ -1,11 +1,10 @@
-from ..api_v1.users import router as users_router
+from .auth import router as auth_router
 from fastapi import APIRouter
 from core.config import settings
 
-router = APIRouter()
+router = APIRouter(prefix=settings.api_prefix.v1.prefix)
 
 router.include_router(
-    users_router,
-    prefix=settings.api_prefix.v1.users
+    auth_router,
+    prefix=settings.api_prefix.v1.users,
 )
-

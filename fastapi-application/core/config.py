@@ -11,10 +11,6 @@ class RunConfig(BaseModel):
     port: int = 8000
 
 
-class ApiConfig(BaseModel):
-    prefix: str = "/start_pr"
-
-
 class DatabaseConfig(BaseModel):
     url: PostgresDsn
     echo: bool = False
@@ -30,24 +26,33 @@ class DatabaseConfig(BaseModel):
         "pk": "pk_%(table_name)s",
     }
 
+
 class ApiV1Prefix(BaseModel):
     prefix: str = "/v1"
-    users: str = "/users"
+    auth: str = "/auth"
+
 
 class ApiPrefix(BaseModel):
+    prefix: str = "/api"
     v1: ApiV1Prefix = ApiV1Prefix()
+
+
+class ApiConfig(BaseModel):
+    prefix: str = "/start_pr"
+
 
 class AccessToken(BaseModel):
     lifetime_seconds: int = 3600
     reset_password_token_secret: str
     verification_token_secret: str
 
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=(".env.template", ".env"),
         case_sensitive=False,
         env_prefix="API_CONFIG__",
-        env_nested_delimiter="__"
+        env_nested_delimiter="__",
     )
 
     run_config: RunConfig = RunConfig()
@@ -56,5 +61,5 @@ class Settings(BaseSettings):
     api_prefix: ApiPrefix = ApiPrefix()
     access_token: AccessToken
 
-settings = Settings()
 
+settings = Settings()
