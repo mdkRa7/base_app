@@ -36,6 +36,12 @@ class ApiPrefix(BaseModel):
     prefix: str = "/api"
     v1: ApiV1Prefix = ApiV1Prefix()
 
+    @property
+    def bearer_token_url(self):
+        parts = (self.prefix, self.v1.prefix, self.v1.auth, "/login")
+        token = "".join(parts).removeprefix("/")
+        return token
+
 
 class ApiConfig(BaseModel):
     prefix: str = "/start_pr"
