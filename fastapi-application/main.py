@@ -2,11 +2,12 @@ from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI
-from api import router as api_router
 from core.config import settings
 from core.models import db_helper
 from api import router
 from fastapi.responses import ORJSONResponse
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # startup
@@ -18,16 +19,15 @@ async def lifespan(app: FastAPI):
 
 main_app = FastAPI(
     default_response_class=ORJSONResponse,
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 
 main_app.include_router(
     router,
-    prefix=settings.api.prefix,
 )
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     uvicorn.run(
         "main:main_app",
         reload=True,
