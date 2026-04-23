@@ -8,3 +8,6 @@ fastapi_users = FastAPIUsers[User, UserIdType](
     get_user_manager,
     [authentication_backend],
 )
+
+get_current_active_user = fastapi_users.current_user(active=True)
+get_current_active_super_user = fastapi_users.current_user(active=True, superuser=True)
