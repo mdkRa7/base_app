@@ -1,7 +1,7 @@
 import asyncio
 from os import getenv
 
-from api.dependencies.authentication.user_manager import get_user_manager, get_user_db
+from api.dependencies.authentication import get_user_manager, get_user_db
 import contextlib
 
 from core.authentication.user_manager import UserManager
