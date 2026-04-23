@@ -4,6 +4,8 @@ from fastapi.security import HTTPBearer
 
 from .users import router as user_router
 from .auth import router as auth_router
+from .messages import router as messages_router
+
 from fastapi import Depends
 
 http_bearer = HTTPBearer(auto_error=False)
@@ -20,3 +22,4 @@ router.include_router(
 router.include_router(
     user_router,
 )
+router.include_router(messages_router)
