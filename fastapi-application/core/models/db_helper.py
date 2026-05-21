@@ -1,3 +1,5 @@
+import logging
+
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     create_async_engine,
@@ -5,6 +7,8 @@ from sqlalchemy.ext.asyncio import (
     AsyncSession,
 )
 from typing import AsyncGenerator
+
+log = logging.getLogger(__name__)
 
 from core.config import settings
 
@@ -36,6 +40,7 @@ class DatabaseHelper:
 
     async def dispose(self) -> None:
         await self.engine.dispose()
+        log.info("database disposed...")
 
     async def get_session(self) -> AsyncGenerator[AsyncSession, None]:
         async with self.session() as session:

@@ -1,6 +1,10 @@
+import logging
+from typing import Literal
+
 from pydantic import (
     BaseModel,
     PostgresDsn,
+    AmqpDsn,
 )
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -9,6 +13,16 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class RunConfig(BaseModel):
     host: str = "127.0.0.1"
     port: int = 8000
+
+
+class GunicornRunConfig(BaseModel):
+    # host: str = "127.0.0.1"
+    # port: int = 5
+
+    host: str = "0.0.0.0"
+    port: int = 56
+    workers: int = 1
+    timeout: int = 900
 
 
 class DatabaseConfig(BaseModel):
@@ -32,11 +46,17 @@ class ApiV1Prefix(BaseModel):
     auth: str = "/auth"
     users: str = "/users"
     messages: str = "/messages"
+    service: str = "/service"
+
+
+class ApiWebhooks(BaseModel):
+    prefix: str = "/webhook"
 
 
 class ApiPrefix(BaseModel):
     prefix: str = "/api"
     v1: ApiV1Prefix = ApiV1Prefix()
+    webhooks: ApiWebhooks = ApiWebhooks()
 
     @property
     def bearer_token_url(self):
@@ -45,14 +65,58 @@ class ApiPrefix(BaseModel):
         return token
 
 
-class ApiConfig(BaseModel):
-    prefix: str = "/start_pr"
+# class ApiConfig(BaseModel):
+#     prefix: str = "/start_pr"
 
 
 class AccessToken(BaseModel):
     lifetime_seconds: int = 3600
     reset_password_token_secret: str
     verification_token_secret: str
+
+
+LOG_DEFAULT_FORMAT = (
+    "[%(asctime)s.%(msecs)03d] %(module)10s:%(lineno)-3d %(levelname)-7s - %(message)s"
+)
+
+LOG_WORKER_FORMAT = "[%(asctime)s.%(msecs)03d][%(processName)s] %(module)10s:%(lineno)-3d %(levelname)-7s - %(message)s"
+
+
+class LoggingBaseConfig(BaseModel):
+    log_level: Literal[
+        "debug",
+        "info",
+        "warning",
+        "error",
+        "critical",
+    ] = "info"
+    log_format: str = LOG_DEFAULT_FORMAT
+    date_format: str = "%Y-%m-%d %H:%M:%S"
+
+
+    @property
+    def level_value(self):
+        return logging.getLevelNamesMapping()[self.log_level.upper()]
+
+
+class LoggingGuniSettings(BaseModel):
+    log_level: Literal[
+        "debug",
+        "info",
+        "warning",
+        "error",
+        "critical",
+    ] = "info"
+    log_format: str = LOG_DEFAULT_FORMAT
+
+
+class TaskiqConfig(BaseModel):
+    # url: AmqpDsn = "amqp://guest:guest@rabbitmq:5672"
+    url: AmqpDsn
+    worker_format: str = LOG_WORKER_FORMAT
+
+class MailDevConfig(BaseModel):
+    host: str = "localhost"
 
 
 class Settings(BaseSettings):
@@ -64,10 +128,15 @@ class Settings(BaseSettings):
     )
 
     run_config: RunConfig = RunConfig()
-    api: ApiConfig = ApiConfig()
+    # api: ApiConfig = ApiConfig()
     db: DatabaseConfig
     api_prefix: ApiPrefix = ApiPrefix()
     access_token: AccessToken
+    base_config_log: LoggingBaseConfig = LoggingBaseConfig()
+    gunicorn: GunicornRunConfig = GunicornRunConfig()
+    guni_logger: LoggingGuniSettings = LoggingGuniSettings()
+    taskiq: TaskiqConfig
+    mail_dev: MailDevConfig = MailDevConfig()
 
 
 settings = Settings()

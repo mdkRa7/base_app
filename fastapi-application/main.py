@@ -1,31 +1,46 @@
-from contextlib import asynccontextmanager
-
 import uvicorn
-from fastapi import FastAPI
-from core.config import settings
-from core.models import db_helper
 from api import router
-from fastapi.responses import ORJSONResponse
+import logging
+from core.config import settings
+from create_fasapi_app import create_app
+from utils.templates import templates
+from fastapi import Request
+from views_for_templates import router as template_router
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # startup
-    yield
-    # shutdown
-    print("dispose engine")
-    await db_helper.dispose()
-
-
-main_app = FastAPI(
-    default_response_class=ORJSONResponse,
-    lifespan=lifespan,
+logging.basicConfig(
+    level=settings.base_config_log.level_value,
+    format=settings.base_config_log.log_format,
 )
 
+main_app = create_app(
+    create_custom_static_urls=True,
+)
 
 main_app.include_router(
     router,
 )
+
+main_app.include_router(
+    template_router
+)
+
+@main_app.get("/f")
+def root():
+    return {
+        "message": "success",
+        "event": "workers was reloading...",
+        "asleep": "True",
+    }
+
+@main_app.get("/", name="start")
+def templates_(
+    requesst: Request,
+):
+    return templates.TemplateResponse(
+        request=requesst,
+        name="index.html",
+    )
+
 
 if __name__ == "__main__":
     uvicorn.run(

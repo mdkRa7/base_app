@@ -1,0 +1,47 @@
+services:
+
+  app:
+    build: .
+    volumes:
+      - .:/app
+    env_file:
+      - ./fastapi-application/.env.template
+      - ./fastapi-application/.env
+    environment:
+      - PYTHONPATH=/app/fastapi-application
+    ports:
+      - "5:56"
+    depends_on:
+      - pg
+#    command: uvicorn fastapi-application.main:main_app --reload --host 0.0.0.0 --port 56
+    command: python fastapi-application/run_main.py
+#    command: watchfiles "python fastapi-application/run_main.py"
+
+  pg:
+    image: postgres
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "2:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+
+  adminer:
+    image: adminer
+    ports:
+      - "8080:8080"
+
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.org
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+
+volumes:
+  pgdata:

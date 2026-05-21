@@ -2,7 +2,7 @@ from sqlalchemy import select
 from core.models.user import User
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Sequence
-from core.schemas.user import UserAddSchema
+# from core.schemas.user import UserAddSchema
 
 
 async def get_all_users(
@@ -14,7 +14,7 @@ async def get_all_users(
 
 
 async def create_user(
-        user_data: UserAddSchema,
+        user_data,
         session: AsyncSession,
 ) -> User:
     user = User(**user_data.model_dump())

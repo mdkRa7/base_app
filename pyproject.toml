@@ -13,6 +13,15 @@ asyncpg = "^0.31.0"
 alembic = "^1.18.4"
 orjson = "^3.11.8"
 fastapi-users = {extras = ["sqlalchemy"], version = "^15.0.5"}
+gunicorn = "^25.3.0"
+httpie = "^3.2.4"
+aiohttp = "^3.13.5"
+watchfiles = "^1.1.1"
+aiosmtplib = "^5.1.0"
+taskiq = "^0.12.4"
+taskiq-aio-pika = "^0.6.0"
+taskiq-fastapi = "^0.5.0"
+jinja2 = "^3.1.6"
 
 
 [dependency-groups]

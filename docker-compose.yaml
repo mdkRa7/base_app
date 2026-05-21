@@ -1,0 +1,74 @@
+name: my-test-app
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker-build/app/.Dockerfile
+    environment:
+      API_CONFIG__DB__URL: postgresql+asyncpg://user:password@pg:5432/shop
+      API_CONFIG__TASKIQ__URL: amqp://guest:guest@rabbitmq:5672/
+    ports:
+      - "300:56"
+#    volumes:
+#      - ./fastapi-application:/app
+    depends_on:
+      pg:
+        condition: service_healthy
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./fastapi-application
+          target: /app
+        - action: rebuild
+          path: ./poetry.lock
+
+  pg:
+    image: postgres
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      PGDATA: /var/lib/postgresql/data
+    ports:
+      - "6:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d shop"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+
+
+
+  maildev:
+    image: maildev/maildev
+    environment:
+      MAILDEV_SMTP_PORT: 1025
+      MAILDEV_WEB_PORT: 1080
+      TZ: Europe/Moscow
+    ports:
+      - "1025:1025"
+      - "8080:1080"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "1m"
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    hostname: rabbitmq
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: "guest"
+      RABBITMQ_DEFAULT_PASS: "guest"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
+volumes:
+  pgdata:
+  rabbitmq-data:
+

@@ -1,5 +1,4 @@
-from typing import TYPE_CHECKING
-from fastapi import Request
+from fastapi import Request, BackgroundTasks
 from fastapi_users import (
     BaseUserManager,
     IntegerIDMixin,
@@ -8,23 +7,36 @@ from core.models import User
 from core.types.user_id import UserIdType
 from core.config import settings
 import logging
+from tasks import send_welcome_email
+from utils.webhooks.user import send_new_user_notification
 
 log = logging.getLogger(__name__)
-
 
 class UserManager(IntegerIDMixin, BaseUserManager[User, UserIdType]):
     reset_password_token_secret = settings.access_token.reset_password_token_secret
     verification_token_secret = settings.access_token.verification_token_secret
 
+    # def __init__(self, user_db: User, background_task: BackgroundTasks):
+    #     super().__init__(user_db)
+    #     self.background_tasks = background_task
+
     async def on_after_register(
         self,
         user: User,
         request: Request | None = None,
+
     ):
         log.warning(
             "User %r has registered.",
             user.id,
         )
+
+        await send_new_user_notification(user)
+        await send_welcome_email.kiq(user.id)
+        # self.background_tasks.add_task(immitation_slow_mail, user_id=user.id)
+
+
+
 
     async def on_after_request_verify(
         self,

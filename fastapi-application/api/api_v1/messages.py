@@ -19,6 +19,16 @@ async def get_current_user(
     }
 
 
+@router.get("/error")
+async def error_might_throw_away(
+    raise_error: bool = False,
+):
+    if raise_error:
+        1 / 0
+        UserRead.model_validate("dd")
+    return {"ok"}
+
+
 @router.get("/secret")
 async def get_current_super_user(
     cur_super_user: Annotated[User, Depends(get_current_active_super_user)],
