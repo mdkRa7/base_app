@@ -5,6 +5,7 @@ from pydantic import (
     BaseModel,
     PostgresDsn,
     AmqpDsn,
+    NatsDsn,
 )
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -115,6 +116,12 @@ class TaskiqConfig(BaseModel):
     url: AmqpDsn
     worker_format: str = LOG_WORKER_FORMAT
 
+
+class FastSteamConfig(BaseModel):
+    nats_url: NatsDsn
+    nats_format: str = LOG_DEFAULT_FORMAT
+
+
 class MailDevConfig(BaseModel):
     host: str = "localhost"
 
@@ -137,6 +144,6 @@ class Settings(BaseSettings):
     guni_logger: LoggingGuniSettings = LoggingGuniSettings()
     taskiq: TaskiqConfig
     mail_dev: MailDevConfig = MailDevConfig()
-
+    faststeam_config: FastSteamConfig
 
 settings = Settings()

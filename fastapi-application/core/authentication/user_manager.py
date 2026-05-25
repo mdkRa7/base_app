@@ -7,10 +7,12 @@ from core.models import User
 from core.types.user_id import UserIdType
 from core.config import settings
 import logging
-from tasks import send_welcome_email
 from utils.webhooks.user import send_new_user_notification
+from core.fs_broker import broker, user_registered_publisher
+
 
 log = logging.getLogger(__name__)
+
 
 class UserManager(IntegerIDMixin, BaseUserManager[User, UserIdType]):
     reset_password_token_secret = settings.access_token.reset_password_token_secret
@@ -24,18 +26,23 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, UserIdType]):
         self,
         user: User,
         request: Request | None = None,
-
     ):
         log.warning(
             "User %r has registered.",
             user.id,
         )
 
-        await send_new_user_notification(user)
-        await send_welcome_email.kiq(user.id)
+        # await send_new_user_notification(user)
         # self.background_tasks.add_task(immitation_slow_mail, user_id=user.id)
-
-
+        # await send_welcome_email.kiq(user.id)
+        # await broker.publish(
+        #     subject="user-registered",
+        #     message=user.email,
+        # )
+        await user_registered_publisher.publish(
+            subject=f"users.{user.id}.created",
+            message=None,
+        )
 
 
     async def on_after_request_verify(

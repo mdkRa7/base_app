@@ -7,6 +7,7 @@ services:
     environment:
       API_CONFIG__DB__URL: postgresql+asyncpg://user:password@pg:5432/shop
       API_CONFIG__TASKIQ__URL: amqp://guest:guest@rabbitmq:5672/
+      API_CONFIG__FASTSTEAM_CONFIG__NATS_URL: nats://nats:4222
     ports:
       - "300:56"
 #    volumes:
@@ -14,6 +15,8 @@ services:
     depends_on:
       pg:
         condition: service_healthy
+      nats:
+        condition: service_started
     develop:
       watch:
         - action: sync+restart
@@ -39,8 +42,6 @@ services:
       timeout: 3s
       retries: 3
 
-
-
   maildev:
     image: maildev/maildev
     environment:
@@ -55,18 +56,27 @@ services:
       options:
         max-size: "1m"
 
-  rabbitmq:
-    image: rabbitmq:3-management-alpine
-    hostname: rabbitmq
-    container_name: rabbitmq
+  nats:
+    image: nats:2.11-alpine
     ports:
-      - "5672:5672"
-      - "15672:15672"
-    environment:
-      RABBITMQ_DEFAULT_USER: "guest"
-      RABBITMQ_DEFAULT_PASS: "guest"
-    volumes:
-      - rabbitmq-data:/var/lib/rabbitmq
+      - "4222:4222"
+
+
+
+#  rabbitmq:
+#    image: rabbitmq:3-management-alpine
+#    hostname: rabbitmq
+#    container_name: rabbitmq
+#    ports:
+#      - "5672:5672"
+#      - "15672:15672"
+#    environment:
+#      RABBITMQ_DEFAULT_USER: "guest"
+#      RABBITMQ_DEFAULT_PASS: "guest"
+#    volumes:
+#      - rabbitmq-data:/var/lib/rabbitmq
+
+
 
 volumes:
   pgdata:

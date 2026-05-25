@@ -19,3 +19,14 @@ async def immitation_slow_mail(*, user_id: int):
         log.warning("The mail was sent to user %s", user.email)
     except Exception:
         log.exception("The mail was sent to user %s", user.email)
+
+async def get_email_for_faststream_and_nuts_there_was_a_trable_check_taskiq(*, user: User):
+    try:
+        await send_email(
+            "ggdgjdd",
+            recipient=user.email,
+            subject=f"My first letter to {user.email}",
+        )
+        log.warning("The mail was sent to user %s", user.email)
+    except Exception:
+        log.exception("The mail was sent to user %s", user.email)

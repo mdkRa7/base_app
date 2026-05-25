@@ -6,6 +6,8 @@ ENV PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
 
 RUN pip install --upgrade pip wheel "poetry==2.2.1"
+#RUN python -m pip install --upgrade pip setuptools wheel
+#RUN pip install --no-cache-dir poetry==2.2.1
 
 RUN poetry config virtualenvs.create false
 

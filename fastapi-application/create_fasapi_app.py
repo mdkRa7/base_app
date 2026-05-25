@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
-from core.taskiq_broker import broker
+# from core import broker
 from api.webhooks import webhooks_router
 from fastapi import FastAPI
 from fastapi.openapi.docs import (
@@ -8,6 +8,8 @@ from fastapi.openapi.docs import (
     get_swagger_ui_html,
     get_swagger_ui_oauth2_redirect_html,
 )
+
+from core.fs_broker import broker
 
 from middlewares import register_middlewares
 from fastapi.responses import ORJSONResponse
@@ -20,12 +22,22 @@ from error_handlers import register_errors_handler
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     # startup
-    if not broker.is_worker_process:
-        await broker.startup()
+
+    # if not broker.is_worker_process:
+    #     await broker.startup()
+
+    # FastStream broker
+    await broker.start()
+
     yield
     # shutdown
-    if not broker.is_worker_process:
-        await broker.shutdown()
+
+    # FastStream broker
+    await broker.stop()
+
+    # if not broker.is_worker_process:
+    #     await broker.shutdown()
+
     await db_helper.dispose()
 
 
